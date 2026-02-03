@@ -1,35 +1,39 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import React, { useState, useEffect } from 'react';
+import AdminDashboard from './components/AdminDashboard';
+import ClientViewer from './components/ClientViewer';
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [modelId, setModelId] = useState(null);
 
-  return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+  useEffect(() => {
+    // Initial load
+    const params = new URLSearchParams(window.location.search);
+    const m = params.get('m');
+    setModelId(m);
+
+    // Handle browser back/forward buttons
+    const handlePopState = () => {
+      const currentParams = new URLSearchParams(window.location.search);
+      setModelId(currentParams.get('m'));
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const handlePreview = (id) => {
+    const url = new URL(window.location);
+    url.searchParams.set('m', id);
+    window.history.pushState({}, '', url);
+    setModelId(id);
+  };
+
+  // If m parameter exists, show Client Viewer, else show Admin Dashboard
+  if (modelId) {
+    return <ClientViewer modelId={modelId} />;
+  }
+
+  return <AdminDashboard onPreview={handlePreview} />;
 }
 
-export default App
+export default App;
